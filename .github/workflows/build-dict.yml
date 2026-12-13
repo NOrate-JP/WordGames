@@ -1,0 +1,28 @@
+# 手動実行で SudachiDict(full) から辞書を作り直し、dict/ をコミットします。
+# GitHub の Actions タブ → "Build dictionary" → Run workflow
+name: Build dictionary
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: 'core または full'
+        default: 'full'
+        required: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install sudachipy sudachidict_small sudachidict_${{ github.event.inputs.edition }}
+      - run: python tools/build_dict.py --dict ${{ github.event.inputs.edition }}
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dict
+          git commit -m "辞書を更新 (${{ github.event.inputs.edition }})" || echo "変更なし"
+          git push
