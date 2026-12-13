@@ -1,39 +1,56 @@
-# SPRINT SHOUT
+# WORD ARCADE(ことばゲームセンター)
 
-文字数と「◯文字目がこの文字」というお題に当てはまる言葉を、早撃ちで Shout するオンライン対戦ゲームです。
-答えの判定には SudachiDict(形態素解析用の辞書)から作った読みの一覧を使います。
+ことば系のオンライン対戦ゲームを集めたサイトです。全ゲームで同じ辞書(SudachiDict から作った読みの一覧)を使います。
+サイト名は `games.js` の `SITE` で変えられます。
 
-## 遊び方
-- お題の例: `□い□□□` → 5文字で2文字目が「い」(あいさいか、たいじょう など)
-- 一番早く正解を出した人が 1pt、規定ポイント(初期値3pt)を先に取った人の勝ち
-- まちがえても何度でも Shout できます(0.7秒だけ入力できなくなります)
-- 順位は「お題が出てから Shout を押すまで」を各自の端末で計った時間で決めます。通信の速さで不利にならないよう、最初の正解が届いてから0.8秒待って、一番速い人を勝ちにします
-
-## ファイル構成
+## フォルダ構成
 ```
-index.html / style.css
-js/app.js        画面とゲーム進行
-js/dict.js       辞書の読み込みと判定
-js/keyboard.js   フリック入力キーボード
-js/net.js        Firebase 通信(設定が無ければローカルテストモード)
-dict/            判定用の単語リスト(SudachiDict から生成済み)
-tools/build_dict.py              辞書を作り直すスクリプト
-.github/workflows/build-dict.yml GitHub 上で辞書を作り直す Actions
-firebase-config.sample.js        Firebase 設定のひな形
-database.rules.json              Realtime Database のルール
+index.html            トップページ(ゲーム一覧)
+games.js              サイト名とゲーム一覧の登録
+firebase-config.js    Firebase の設定(自分で作る。sample をコピー)
+database.rules.json   Realtime Database のルール
+
+common/               全ゲーム共通の部品
+  dict.js             辞書の読み込み・検索(has / words / count / pick / normalize)
+  net.js              通信(Firebase。設定が無ければローカルテストモード)
+  shell.js            タイトル → 部屋作成/参加 → ロビー → ゲーム画面の切り替え、部屋の同期
+  keyboard.js         フリック入力のかなキーボード
+  base.css            共通デザイン
+
+games/
+  sprint-shout/       スプリントシャウト(index.html / game.js / style.css)
+
+dict/                 判定用の単語リスト(共通)
+tools/build_dict.py   辞書を作り直すスクリプト
+.github/workflows/    GitHub 上で辞書を作り直す Actions
 ```
 
 ## 公開手順
-1. Firebase コンソールで、Authentication の「匿名」ログインを有効にする
-2. Realtime Database を作り、`database.rules.json` の内容をルールに貼る
-   (既存のプロジェクトに相乗りする場合は `sprintShout` の部分だけ追記すればOK。データは `sprintShout/` 以下にしか書きません)
+1. Firebase コンソールで Authentication の「匿名」ログインを有効にする
+2. Realtime Database のルールに `database.rules.json` の内容を貼る(既存プロジェクトなら `wordGames` の部分だけ追記)
 3. `firebase-config.sample.js` をコピーして `firebase-config.js` を作り、設定を貼る(`databaseURL` を忘れずに)
-4. GitHub に push して、GitHub Pages を有効にする
+4. GitHub に push して GitHub Pages を有効にする
 
-`firebase-config.js` が無い状態で開くと「ローカルテストモード」になります。同じブラウザでタブを複数開けば、Firebase なしで対戦の動作確認ができます。
+データは `wordGames/rooms/{ゲームID}/{部屋番号}` にだけ書き込みます。
+`firebase-config.js` が無いと「ローカルテストモード」になり、同じブラウザのタブ間で対戦テストができます。
+
+## ゲームの追加方法
+1. `games/新しいID/` に `index.html`・`game.js`・`style.css` を作る(スプリントシャウトをコピーして書き換えると早いです)
+2. `game.js` で `startShell({ id, title, maxPlayers, settings, dictRange, onEnter, onPhase, onRoom, onStart, hostTick })` を呼ぶ
+   - 部屋の作成・参加・ロビー・設定画面・ホスト判定は共通部品が自動でやります
+   - 設定項目は `settings` に書くだけでロビーに並びます。`{ key: 'cats', type: 'cats' }` を入れると「判定に使う言葉」の選択が付きます
+3. `games.js` の `GAMES` に1件足す → トップページに表示されます
+
+## スプリントシャウトのルール
+- お題の例: `□い□□□` → 5文字で2文字目が「い」
+- 一番早く正解した人が 1pt、規定ポイント(初期値3pt)を先に取った人の勝ち。最大8人
+- 難易度: イージー(3〜5文字、使いやすいひらがなだけ・答えが多いお題) / ノーマル(4〜7文字、全ひらがな) / ハード(5〜9文字、全ひらがな・答えが少ないお題もあり)
+- 制限時間の初期値は15秒
+- 順位は各自の端末で計った「お題が出てから Shout するまで」の時間。最初の正解が届いてから0.8秒待ち、一番速い人を勝ちにします
+- PC は横画面レイアウトになり、キーボードで入力して Enter でも Shout できます
 
 ## 辞書について
-同梱の `dict/` は **SudachiDict core 版 (20261015)** から作っています。
+同梱の `dict/` は SudachiDict core 版 (20261015) から作っています。
 
 | 区分 | 中身 | 初期設定 |
 |---|---|---|
@@ -42,19 +59,12 @@ database.rules.json              Realtime Database のルール
 | 細かい地名 | 町名・字名・駅名など | OFF |
 | 人名 | フルネーム・姓・名 | OFF |
 
-部屋の設定で、どの区分を答えとして認めるか切り替えられます。
-
-### 固有名詞をもっと増やしたいとき(full 版)
-core 版には「ちいかわ」「ぼっちざろっく」のような新しめの固有名詞が入っていません。full 版にすると入ります。
-
-- **GitHub で作る(おすすめ)**: リポジトリの Actions タブ →「Build dictionary」→ Run workflow(edition は `full`)。数分で `dict/` が更新されてコミットされます
-- **自分のPCで作る**:
-  ```
-  pip install sudachipy sudachidict_small sudachidict_full
-  python tools/build_dict.py --dict full
-  ```
-
-SudachiDict は数か月ごとに更新されるので、同じ手順で作り直せば新語が増えます。
+固有名詞を増やしたいときは、GitHub の Actions タブ →「Build dictionary」→ Run workflow(edition: `full`)で作り直せます。
+自分のPCで作る場合:
+```
+pip install sudachipy sudachidict_small sudachidict_full
+python tools/build_dict.py --dict full
+```
 
 ## ライセンス
 辞書データは SudachiDict(Works Applications、Apache License 2.0)から作っています。

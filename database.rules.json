@@ -1,10 +1,12 @@
 {
   "rules": {
-    "sprintShout": {
+    "wordGames": {
       "rooms": {
-        "$code": {
-          ".read": "auth != null",
-          ".write": "auth != null"
+        "$game": {
+          "$code": {
+            ".read": "auth != null",
+            ".write": "auth != null"
+          }
         }
       }
     }

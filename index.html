@@ -2,125 +2,54 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>SPRINT SHOUT</title>
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WORD ARCADE</title>
+<link rel="stylesheet" href="common/base.css">
+<style>
+  #portal{position:static;display:flex;flex-direction:column;align-items:center;gap:22px;padding:28px 16px 40px;min-height:100%;overflow:auto;height:100%}
+  .site-logo{text-align:center}
+  .site-logo .logo-main{font-size:52px}
+  .game-list{width:100%;max-width:1000px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .game-card{display:flex;flex-direction:column;gap:8px;padding:16px;text-decoration:none;color:var(--ink);transition:transform .1s}
+  .game-card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+  .gc-head{display:flex;align-items:center;gap:12px}
+  .gc-icon{width:56px;height:56px;border-radius:14px;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+  .gc-title{font-weight:900;font-style:italic;font-size:22px;line-height:1.1}
+  .gc-jp{font-size:12px;font-weight:700;color:#666}
+  .gc-desc{font-size:14px;line-height:1.5}
+  .gc-meta{font-size:12px;font-weight:800;align-self:flex-start;background:var(--ink);color:#fff;border-radius:10px;padding:2px 10px}
+  .game-card.soon{opacity:.45;pointer-events:none;border-style:dashed;box-shadow:none}
+  @media (orientation:landscape) and (min-width:820px){ .site-logo .logo-main{flex-direction:row;gap:24px;font-size:72px} }
+</style>
 </head>
 <body>
 <div id="app">
-
-  <!-- ===== タイトル ===== -->
-  <section id="scr-title" class="screen active">
-    <div class="title-logo">
-      <div class="logo-sub">早撃ち ことばバトル</div>
-      <div class="logo-main"><span>SPRINT</span><span>SHOUT</span></div>
+  <div id="portal">
+    <div class="site-logo">
+      <div class="logo-sub" id="site-sub"></div>
+      <div class="logo-main" id="site-name"></div>
     </div>
-    <div class="card form">
-      <label>なまえ</label>
-      <input id="in-name" maxlength="10" placeholder="なまえを入力">
-      <label>アイコン</label>
-      <div id="avatar-pick" class="avatar-pick"></div>
-      <button id="btn-create" class="btn big yellow">部屋をつくる</button>
-      <div class="join-row">
-        <input id="in-code" inputmode="numeric" maxlength="4" placeholder="部屋番号(4桁)">
-        <button id="btn-join" class="btn pink">入る</button>
-      </div>
-      <div id="title-msg" class="msg"></div>
-    </div>
+    <div class="game-list" id="game-list"></div>
     <div class="dict-info" id="dict-info"></div>
-  </section>
-
-  <!-- ===== ロビー ===== -->
-  <section id="scr-lobby" class="screen">
-    <div class="lobby-head">
-      <div>部屋番号</div>
-      <div id="lobby-code" class="code">----</div>
-      <button id="btn-copy" class="btn small">招待リンクをコピー</button>
-    </div>
-    <div id="lobby-players" class="lobby-players"></div>
-    <div class="card settings" id="settings">
-      <div class="set-row"><span>勝利ポイント</span><select id="set-win"></select></div>
-      <div class="set-row"><span>制限時間</span><select id="set-time"></select></div>
-      <div class="set-row"><span>文字数</span><span><select id="set-min"></select> 〜 <select id="set-max"></select></span></div>
-      <div class="set-row"><span>難しさ</span><select id="set-diff">
-        <option value="80">かんたん</option><option value="25">ふつう</option><option value="6">むずかしい</option></select></div>
-      <div class="set-row col"><span>判定に使う言葉</span>
-        <div class="cats">
-          <label><input type="checkbox" data-cat="common">一般語</label>
-          <label><input type="checkbox" data-cat="proper">固有名詞</label>
-          <label><input type="checkbox" data-cat="place">細かい地名</label>
-          <label><input type="checkbox" data-cat="person">人名</label>
-        </div>
-      </div>
-    </div>
-    <div id="lobby-note" class="msg"></div>
-    <button id="btn-start" class="btn big yellow">ゲーム開始</button>
-    <button id="btn-leave" class="btn small gray">退出する</button>
-  </section>
-
-  <!-- ===== ゲーム ===== -->
-  <section id="scr-game" class="screen">
-    <header class="g-head">
-      <span class="g-title">SPRINT SHOUT</span>
-      <span id="g-info" class="g-info"></span>
-    </header>
-    <div id="rows" class="rows"></div>
-
-    <div class="board-wrap">
-      <button id="btn-menu" class="menu-btn" aria-label="メニュー"><i></i><i></i><i></i></button>
-      <div id="tiles" class="tiles"></div>
-      <div id="countdown" class="countdown"></div>
-    </div>
-    <div class="timebar"><div id="timebar-fill"></div></div>
-
-    <div class="input-area">
-      <div class="input-row">
-        <div class="input-box">
-          <input id="in-word" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-          <div id="counter" class="counter">(0/0)</div>
-        </div>
-        <button id="btn-shout" class="shout-btn">
-          <svg viewBox="0 0 64 64" class="mega"><path d="M8 26h10l26-14v40L18 38H8z" fill="currentColor" opacity=".25"/><path d="M14 38l6 14h8l-5-14" fill="currentColor" opacity=".25"/></svg>
-          <span>Shout</span>
-        </button>
-      </div>
-      <div id="input-msg" class="input-msg"></div>
-      <div id="keyboard" class="keyboard"></div>
-      <div id="banners" class="banners"></div>
-    </div>
-
-    <!-- メニュー -->
-    <div id="menu" class="overlay hidden">
-      <div class="card menu-card">
-        <h3>メニュー</h3>
-        <div class="rule">
-          <b>ルール</b><br>
-          文字数と「何文字目がこの文字」がランダムに出ます。<br>
-          当てはまる言葉を、ひらがなで誰よりも早く Shout！<br>
-          一番早かった人が 1pt。先に規定ポイントを取った人の勝ち。<br>
-          まちがえても何度でも Shout できます。
-        </div>
-        <button id="btn-menu-lobby" class="btn yellow host-only">ロビーにもどる(全員)</button>
-        <button id="btn-menu-leave" class="btn pink">部屋から出る</button>
-        <button id="btn-menu-close" class="btn gray">閉じる</button>
-      </div>
-    </div>
-
-    <!-- 結果 -->
-    <div id="final" class="overlay hidden">
-      <div class="card final-card">
-        <div class="final-sub">WINNER</div>
-        <div id="final-winner" class="final-winner"></div>
-        <div id="final-rank" class="final-rank"></div>
-        <button id="btn-again" class="btn big yellow host-only">もう一度あそぶ</button>
-        <div class="guest-only msg">ホストの操作を待っています…</div>
-      </div>
-    </div>
-  </section>
-
-  <div id="loading" class="loading hidden"><div class="spinner"></div><div id="loading-text">読み込み中…</div></div>
-  <div id="toast" class="toast"></div>
+  </div>
 </div>
-<script type="module" src="js/app.js"></script>
+<script type="module">
+import { SITE, GAMES } from './games.js';
+import { loadMeta } from './common/dict.js';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+document.title = SITE.name;
+document.getElementById('site-sub').textContent = SITE.sub;
+document.getElementById('site-name').innerHTML = SITE.name.split(' ').map(w => `<span>${esc(w)}</span>`).join('');
+document.getElementById('game-list').innerHTML = GAMES.map(g => `
+  <a class="card game-card" href="games/${g.id}/">
+    <div class="gc-head"><div class="gc-icon" style="background:${g.color}">${g.icon}</div>
+      <div><div class="gc-title">${esc(g.title)}</div><div class="gc-jp">${esc(g.jp)}</div></div></div>
+    <div class="gc-desc">${esc(g.desc)}</div>
+    <div class="gc-meta">${esc(g.players)}</div>
+  </a>`).join('') + `
+  <div class="card game-card soon"><div class="gc-head"><div class="gc-icon" style="background:#eee">？</div>
+    <div><div class="gc-title">COMING SOON</div><div class="gc-jp">次のゲームを準備中</div></div></div></div>`;
+loadMeta().then(m => { document.getElementById('dict-info').textContent = `辞書: SudachiDict ${m.dict} ${m.version}`; }).catch(() => {});
+</script>
 </body>
 </html>
